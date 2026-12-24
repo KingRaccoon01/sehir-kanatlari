@@ -1,0 +1,16 @@
+// Geçici menü + gösterge. Gerçek menü/HUD ajanı bu dosyanın yerine kendi eklentisini koyar.
+export default {
+  ad: 'gecici-arayuz',
+  kur(oyun) {
+    const kok = document.getElementById('arayuz'), stil = document.createElement('style'); stil.textContent = '#gm{position:absolute;left:40px;bottom:40px;background:#0b1118d9;padding:24px;border-radius:6px;max-width:440px}#gm h1{margin:0 0 12px;font-size:28px}#gm label{display:grid;grid-template-columns:110px 1fr;margin:8px 0;align-items:center}#gm select,#gm button{font:inherit;padding:6px 10px;background:#1c2733;color:#fff;border:1px solid #46586b;border-radius:4px}#gm button{background:#c8452c;border:0;margin-top:10px}#gh{position:absolute;left:24px;bottom:20px;white-space:pre;font:600 15px/1.5 Consolas,monospace;text-shadow:0 1px 3px #000;pointer-events:none}#gu{position:absolute;top:18%;width:100%;text-align:center;font-size:24px;text-shadow:0 1px 5px #000;pointer-events:none}'; document.head.append(stil);
+    const menu = document.createElement('form'), gosterge = document.createElement('div'), uyari = document.createElement('div'); menu.id = 'gm'; gosterge.id = 'gh'; uyari.id = 'gu'; uyari.setAttribute('role', 'status'); kok.append(gosterge, uyari, menu);
+    const sec = (ad, etiket, liste) => `<label>${etiket}<select name="${ad}">${liste.map(o => `<option value="${o.id}">${o.ad}</option>`).join('')}</select></label>`, nesne = o => Object.entries(o).map(([id, d]) => ({ id, ad: d.ad }));
+    menu.innerHTML = `<h1>Şehir Kanatları</h1>${sec('harita', 'Harita', oyun.haritalar)}${sec('ucak', 'Uçak', oyun.ucaklar)}${sec('mod', 'Mod', oyun.modlar)}${sec('saat', 'Saat', nesne(oyun.saatler))}${sec('kalite', 'Kalite', nesne(oyun.kaliteler))}<button>Uç</button><p>W/S gaz, oklar yunuslama ve yatış, A/D dümen, F/R flap, boşluk fren, C kamera, Y yardım, P duraklat</p>`; menu.elements.kalite.value = oyun.ayar.kalite;
+    menu.onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(menu)); oyun.ayarla({ kalite: f.kalite }); oyun.baslat(f).catch(() => {}); };
+    oyun.dinle('durum', ({ durum }) => { menu.hidden = durum !== 'menu'; document.activeElement?.blur(); uyari.textContent = { duraklat: 'Duraklatıldı. P: devam, Backspace: baştan', kaza: 'Kaza! Backspace: baştan' }[durum] ?? ''; });
+    oyun.dinle('yukleme', ({ oran, metin }) => { uyari.textContent = `${metin} %${Math.round(oran * 100)}`; }); oyun.dinle('hata', ({ ileti }) => { uyari.textContent = 'Hata: ' + ileti; });
+    let sayac = null; const goster = (metin, sn = 3) => { uyari.textContent = metin; clearTimeout(sayac); sayac = setTimeout(() => { if (oyun.durum === 'ucus') uyari.textContent = ''; }, sn * 1000); };
+    oyun.dinle('stall', () => goster('Tutunma kaybı! Burnu indir')); oyun.dinle('temas', o => goster(`Temas ${o.dikeyHiz.toFixed(1)} m/sn${o.pistte ? '' : ', pist dışı'}`)); oyun.dinle('sinir', ({ disari }) => disari && goster('Harita sınırı, geri dön'));
+    return { kare() { const u = oyun.ucus; gosterge.textContent = !u || oyun.durum === 'menu' ? '' : `${(u.hiz * 3.6).toFixed(0).padStart(4)} km/sa  ${u.irtifa.toFixed(0).padStart(5)} m  ${u.yon.toFixed(0).padStart(3)}°\ngaz %${(u.gaz * 100).toFixed(0)}  flap %${(u.flap * 100).toFixed(0)}  dikey ${u.dikeyHiz.toFixed(1)} m/sn  ${oyun.ayar.yardim ? 'yardım açık' : 'yardım kapalı'}`; } };
+  },
+};

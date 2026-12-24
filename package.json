@@ -1,0 +1,1 @@
+{ "name": "sehir-kanatlari", "private": true, "type": "module", "scripts": { "derle": "node arac/derle.mjs", "fizik": "node arac/fizik-test.mjs" } }

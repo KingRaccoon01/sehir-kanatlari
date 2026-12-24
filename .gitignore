@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+*.log
+# indirilen ham veri; arac/veri/indirici.mjs yeniden indirir
+arac/veri/onbellek/
+arac/veri/onizleme/
